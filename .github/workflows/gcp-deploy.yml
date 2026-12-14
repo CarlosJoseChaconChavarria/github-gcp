@@ -20,9 +20,17 @@ permissions:
   # contents: read allows the workflow to check out the repository code.
   contents: read
 
+# Only one deploy at a time — two overlapping runs would race to create
+# the same VPC/subnet and the second would fail halfway through.
+concurrency:
+  group: gcp-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy-vpc:
     runs-on: ubuntu-latest
+    # Fail fast instead of hanging for the 6-hour default if gcloud stalls.
+    timeout-minutes: 15
 
     steps:
       # Check out the repo so the runner has access to all files.
